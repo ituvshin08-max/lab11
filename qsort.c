@@ -15,7 +15,14 @@ static int init_seed = 0;  // Random seed 1 удаа эхлүүлнэ
 */
 static void insertion_sort(int a[], int lo, int hi)
 {
-        /* Оруулан эрэмбэлэх аргыг хэрэгжүүл */
+        /* Буурах дарааллаар: том утга урагшаа гарна. */
+        int i, j, v;
+        for (i = lo + 1; i <= hi; i++) {
+                v = a[i];
+                for (j = i - 1; j >= lo && a[j] < v; j--)
+                        a[j + 1] = a[j];
+                a[j + 1] = v;
+        }
 }
 
 /*
@@ -54,7 +61,25 @@ static void random_shuffle(int a[], int lo, int hi)
 */
 static void _single_pivot_qsort(int a[], int lo, int hi)
 {
-        /* Энд quicksort хэрэгжүүл */
+        if (hi - lo + 1 <= CUTOFF) {
+                insertion_sort(a, lo, hi);
+                return;
+        }
+        /* a[lo]-г pivot болгон хуваана: зүүн тал >= pivot, баруун тал <= pivot
+           (буурах дараалал). Тэнцүү утгууд хоёр тал руу тархана. */
+        int v = a[lo];
+        int i = lo, j = hi + 1;
+        for (;;) {
+                while (a[++i] > v)
+                        if (i == hi) break;
+                while (v > a[--j])
+                        if (j == lo) break;
+                if (i >= j) break;
+                swap(&a[i], &a[j]);
+        }
+        swap(&a[lo], &a[j]);
+        _single_pivot_qsort(a, lo, j - 1);
+        _single_pivot_qsort(a, j + 1, hi);
 }
 
 /*
@@ -72,10 +97,29 @@ void single_pivot_qsort(int a[], int lo, int hi)
 */
 static void _dual_pivot_qsort(int a[], int lo, int hi)
 {
-        /*
-          Энд dual-pivot quicksort хэрэгжүүл
-        */
-	
+        if (hi - lo + 1 <= CUTOFF) {
+                insertion_sort(a, lo, hi);
+                return;
+        }
+        /* Буурах дараалал: p1 >= p2. Хэсгүүд: [> p1] [p1..p2] [< p2] */
+        if (a[lo] < a[hi])
+                swap(&a[lo], &a[hi]);
+        int p1 = a[lo], p2 = a[hi];
+        int lt = lo + 1, gt = hi - 1, i = lo + 1;
+        while (i <= gt) {
+                if (a[i] > p1)
+                        swap(&a[i++], &a[lt++]);
+                else if (a[i] < p2)
+                        swap(&a[i], &a[gt--]);
+                else
+                        i++;
+        }
+        swap(&a[lo], &a[--lt]);
+        swap(&a[hi], &a[++gt]);
+        _dual_pivot_qsort(a, lo, lt - 1);
+        if (a[lt] != a[gt])
+                _dual_pivot_qsort(a, lt + 1, gt - 1);
+        _dual_pivot_qsort(a, gt + 1, hi);
 }
 /*
   wrapper function for _dual_pivot_qsort

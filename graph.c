@@ -24,7 +24,35 @@ void gr_connected_components(Graph *g, int *cc)
 {
     cc[0] = 0;
 
-    /* Энд функцийг хэрэгжүүл */
+    char *visited = (char *) calloc(g->n + 1, 1);
+    int *stack = (int *) malloc(sizeof(int) * (g->n + 1));
+    int s, top;
+
+    /* Очиж үзээгүй орой бүрээс шинэ гүний хайлт эхлүүлнэ. Рекурсийн
+       оронд стек ашиглаж, орой бүрийг стект нэг л удаа хийнэ: O(n + m). */
+    for (s = 1; s <= g->n; s++) {
+        if (visited[s])
+            continue;
+        int size = 0;
+        top = 0;
+        visited[s] = 1;
+        stack[top++] = s;
+        while (top > 0) {
+            int u = stack[--top];
+            size++;
+            Elm *i;
+            for (i = g->adj[u].head; i != NULL; i = i->next) {
+                if (!visited[i->x]) {
+                    visited[i->x] = 1;
+                    stack[top++] = i->x;
+                }
+            }
+        }
+        cc[++cc[0]] = size;
+    }
+
+    free(stack);
+    free(visited);
 }
 
 /*
@@ -32,5 +60,7 @@ void gr_connected_components(Graph *g, int *cc)
 */
 void gr_add_edge(Graph *g, int x, int y)
 {
-    /* Энд функцийг хэрэгжүүл */
+    l_push_back(&g->adj[x], y);
+    l_push_back(&g->adj[y], x);
+    g->m++;
 }

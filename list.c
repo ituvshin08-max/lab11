@@ -4,6 +4,20 @@
 void l_push_back(List *p, int x)
 {
 	/* Энд оруулах үйлдлийг хийнэ үү */
+  Elm *e = (Elm*)malloc(sizeof(Elm));
+    e->x = x;
+    e->next = NULL;
+    if(p->len == 0){
+        p->head = e;
+        p->tail = e;
+        p->len++;
+    }
+    else{
+        p->tail->next = e;
+        p->tail = e;
+        p->len++;
+    }
+
 }
 
 /* p-ийн зааж буй List-д x утгыг эхэнд хийнэ
@@ -11,7 +25,20 @@ void l_push_back(List *p, int x)
  */
 void l_push_front(List *p, int x)
 {
-	/* Энд оруулах үйлдлийг хийнэ үү */
+	Elm *e = (Elm*)malloc(sizeof(Elm));
+	e->x = x;
+    if(p->len == 0){
+        e->next = NULL;
+        p->head = e;
+        p->tail = e;
+    }
+    else{
+        e->next = p->head;
+        p->head= e;
+    }
+    p->len++;
+
+
 }
 
 /*
@@ -21,7 +48,23 @@ void l_push_front(List *p, int x)
  */
 void l_insert(List *p, int x, int pos)
 {
-	/* Энд оруулах үйлдлийг хийнэ үү */
+	if(pos <= 0){
+        l_push_front(p, x);
+        return;
+    }
+    if(pos >= p->len){
+        l_push_back(p, x);
+        return;
+    }
+	Elm *e = (Elm*)malloc(sizeof(Elm));
+    Elm *curr = p->head;
+    e->x = x;
+    for(int i = 0;i < pos - 1;i++){
+        curr = curr->next;
+    }
+    e->next = curr->next;
+    curr->next = e;
+    p->len++;
 }
 
 
@@ -31,13 +74,41 @@ void l_insert(List *p, int x, int pos)
  */
 void l_pop_front(List *p)
 {
-	/* Энд гаргах үйлдлийг хийнэ үү */
+  if(p->len == 0){
+        return;
+    }
+    Elm *e = p->head;
+	p->head = p->head->next;
+    free(e);
+    p->len--;
+    if(p->len == 0){
+        p->tail = NULL;
+    }
 }
 
 /* p-ийн зааж буй List-н төгсгөлөөс гаргана */
 void l_pop_back(List *p)
 {
-	/* Энд гаргах үйлдлийг хийнэ үү */
+  if(p->len == 0){
+        return;
+    }
+	if(p->len == 1){
+        free(p->head);
+        p->head = NULL;
+        p->tail = NULL;
+        p->len--;
+        return;
+    }
+    if(p->len > 1){
+        Elm *curr = p->head;
+        for(int i = 0;i < p->len - 2;i++){
+            curr = curr->next;
+        }   
+        free(p->tail);
+        p->tail = curr;
+        p->tail->next = NULL;
+        p->len--;
+    }
 }
 
 /* p-ийн зааж буй List-н pos байрлалаас гаргана.
@@ -46,7 +117,25 @@ void l_pop_back(List *p)
  */
 void l_erase(List *p, int pos)
 {
-	/* Энд гаргах үйлдлийг хийнэ үү */
+if(p->len <= pos || p->len == 0 || pos < 0){
+        return;
+    }
+    if(pos <= 0){
+        l_pop_front(p);
+        return;
+    }
+    if(pos >= p->len- 1){
+        l_pop_back(p);
+        return;
+    }
+    Elm *curr = p->head;
+    for(int i = 0;i < pos - 1;i++){
+        curr = curr->next;
+    }
+    Elm *e = curr->next;
+    curr->next = e-> next;
+    free(e);
+    p->len--;
 }
 
 /*
@@ -56,7 +145,11 @@ void l_erase(List *p, int pos)
  */
 void l_print(List *p)
 {
-        /* Энд хэвлэх үйлдлийг хийнэ үү */
+  Elm *curr = p->head;
+    while(curr != NULL){
+        printf("%d\n", curr->x);
+        curr = curr->next;
+    }
 }
 
 /*
@@ -65,5 +158,12 @@ void l_print(List *p)
  */
 Elm *l_search(List *p, int x)
 {
-	
+	Elm *curr = p->head;
+    while(curr != NULL){
+        if(curr->x == x){
+            return curr;
+        }
+        curr = curr->next;
+    }
+    return NULL;
 }
